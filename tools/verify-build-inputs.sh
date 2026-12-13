@@ -175,6 +175,32 @@ check_contains "${TOP_DIR}/system/core/fastboot/device/fastboot_device.cpp"     
 
 check_contains "${TOP_DIR}/system/core/fastboot/device/fastboot_device.cpp"     "BootControlClient::TryGetService()"     "fastbootd non-blocking BootControl lookup is missing"
 
+check_contains "${TOP_DIR}/system/vold/Android.bp" \
+    '"android.hardware.weaver-V2-ndk"' \
+    "OrangeFox AIDL Weaver dependency is missing"
+check_contains "${TOP_DIR}/system/vold/Decrypt.cpp" \
+    'spblob_path + "0" + handle_str + ".weaver"' \
+    "OrangeFox Weaver filename fallback is missing"
+check_contains "${TOP_DIR}/system/vold/Decrypt.cpp" \
+    'spblob_path + "00" + handle_str + ".weaver"' \
+    "OrangeFox double-zero Weaver filename fallback is missing"
+check_contains "${TOP_DIR}/system/vold/Decrypt.cpp" \
+    'android::vold::pathExists(file)' \
+    "OrangeFox Weaver path check is missing"
+check_contains "${TOP_DIR}/system/vold/Weaver1.cpp" \
+    'mAidlDevice->getConfig(&aidlConfig)' \
+    "OrangeFox AIDL Weaver config support is missing"
+check_contains "${TOP_DIR}/system/vold/Weaver1.cpp" \
+    'mAidlDevice->read(slot, key, &rep)' \
+    "OrangeFox AIDL Weaver read support is missing"
+check_contains "${TOP_DIR}/system/vold/Weaver1.h" \
+    'aidlConfig' \
+    "OrangeFox AIDL Weaver state is missing"
+if ! grep -F -A3 'if (rc != SQLITE_OK) {' "${TOP_DIR}/system/vold/KeystoreInfo.cpp" |
+        grep -qF 'sqlite3_close(db);'; then
+    fail "OrangeFox keystore database cleanup is missing"
+fi
+
 while IFS= read -r relative; do
     [[ -n "$relative" ]] && check_file "${DEVICE_DIR}/${relative}"
 done < <(sed -n 's#.*$(DEVICE_PATH)/\([^:[:space:]]*\):.*#\1#p' "${DEVICE_DIR}/device.mk" | sort -u)

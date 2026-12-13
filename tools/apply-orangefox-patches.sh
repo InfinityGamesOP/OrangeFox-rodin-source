@@ -99,7 +99,26 @@ fi
 apply_patch_once "${RECOVERY_DIR}" "${RECOVERY_AUTO_REFLASH_PATCH}" "OrangeFox A/B auto-reflash"
 
 apply_patch_once "${UPDATE_ENGINE_DIR}" "${UPDATE_ENGINE_PATCH}" "update_engine A/B recovery support"
-apply_patch_once "${VOLD_DIR}" "${VOLD_PATCH}" "OrangeFox vold decryption support"
+
+vold_decryption_markers_present() {
+    grep -qF '"android.hardware.weaver-V2-ndk"' "${VOLD_DIR}/Android.bp" &&
+        grep -qF 'spblob_path + "0" + handle_str + ".weaver"' "${VOLD_DIR}/Decrypt.cpp" &&
+        grep -qF 'spblob_path + "00" + handle_str + ".weaver"' "${VOLD_DIR}/Decrypt.cpp" &&
+        grep -qF 'android::vold::pathExists(file)' "${VOLD_DIR}/Decrypt.cpp" &&
+        grep -qF 'AServiceManager_waitForService(instance.c_str())' "${VOLD_DIR}/Weaver1.cpp" &&
+        grep -qF 'mAidlDevice->getConfig(&aidlConfig)' "${VOLD_DIR}/Weaver1.cpp" &&
+        grep -qF 'mAidlDevice->read(slot, key, &rep)' "${VOLD_DIR}/Weaver1.cpp" &&
+        grep -qF 'aidlConfig' "${VOLD_DIR}/Weaver1.h" &&
+        grep -F -A3 'if (rc != SQLITE_OK) {' "${VOLD_DIR}/KeystoreInfo.cpp" |
+            grep -qF 'sqlite3_close(db);'
+}
+
+if vold_decryption_markers_present; then
+    echo "OrangeFox vold decryption support is already integrated"
+else
+    apply_patch_once "${VOLD_DIR}" "${VOLD_PATCH}" "OrangeFox vold decryption support"
+fi
+
 apply_patch_once "${VENDOR_TWRP_DIR}" "${VENDOR_TWRP_PATCH}" "OrangeFox vendor/twrp configuration"
 
 # NEES_RUNTIME_FIXES
