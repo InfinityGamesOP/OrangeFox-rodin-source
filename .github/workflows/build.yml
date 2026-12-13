@@ -18,6 +18,16 @@ jobs:
     timeout-minutes: 720
 
     steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf \
+            /opt/hostedtoolcache \
+            /usr/local/lib/android \
+            /usr/share/dotnet
+          df -h
+
       - name: Checkout device tree
         uses: actions/checkout@v4
         with:

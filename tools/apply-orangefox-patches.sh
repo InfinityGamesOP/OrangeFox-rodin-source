@@ -75,7 +75,20 @@ apply_patch_once() {
 apply_patch_once "${HARDWARE_INTERFACES_DIR}" "${BOOTCONTROL_PATCH}" "BootControl non-blocking lookup"
 apply_patch_once "${SYSTEM_CORE_DIR}" "${FASTBOOTD_PATCH}" "fastbootd non-blocking HAL lookup"
 
-apply_patch_once "${BUILD_DIR}" "${BUILD_PATCH}" "OrangeFox build/make"
+build_make_markers_present() {
+    grep -qF 'Fox_After_Recovery_Image' "${BUILD_DIR}/core/Makefile" &&
+        grep -qF 'Fox_Before_Recovery_Image' "${BUILD_DIR}/core/Makefile" &&
+        grep -qF 'FOX_VENDOR := vendor/recovery/OrangeFox_A14.sh' "${BUILD_DIR}/core/config.mk" &&
+        grep -qF 'fox_env.sh' "${TOP_DIR}/build/envsetup.sh"
+}
+
+if build_make_markers_present; then
+    echo "OrangeFox build/make patch is already integrated"
+elif git -C "${BUILD_DIR}" apply --whitespace=nowarn --reverse --check "${BUILD_PATCH}" 2>/dev/null; then
+    echo "OrangeFox build/make patch is already applied"
+else
+    apply_patch_once "${BUILD_DIR}" "${BUILD_PATCH}" "OrangeFox build/make"
+fi
 
 if recovery_complete_markers_present; then
     echo "OrangeFox recovery patch is already integrated (verified source markers)"
