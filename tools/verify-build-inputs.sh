@@ -259,6 +259,12 @@ check_contains "${DEVICE_DIR}/recovery/root/init.recovery.keymint.rc" \
 check_contains "${DEVICE_DIR}/recovery/root/init.recovery.keymint.rc" \
     'start vendor.weaver_nxp' \
     "Weaver is not started with the TEE services"
+check_contains "${DEVICE_DIR}/BoardConfig.mk" \
+    'TW_DEFAULT_LANGUAGE := en' \
+    "OrangeFox default language is not English"
+check_contains "${DEVICE_DIR}/BoardConfig.mk" \
+    'TW_EXTRA_LANGUAGES := false' \
+    "Additional recovery languages are not disabled"
 
 if [[ -f "${DEVICE_DIR}/manifests/device-blobs.sha256" ]] && \
         ! (cd "${TOP_DIR}" && sha256sum --check --quiet "${DEVICE_DIR}/manifests/device-blobs.sha256"); then

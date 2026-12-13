@@ -10,7 +10,7 @@ on:
       runner:
         description: Runner label
         required: true
-        default: "ubuntu-latest"
+        default: "ubuntu-22.04"
 
 jobs:
   build:
@@ -30,10 +30,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bc bison build-essential ccache cpio curl device-tree-compiler flex g++-multilib gcc-multilib \
-            git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev \
+            file git gnupg gperf imagemagick lib32ncurses-dev lib32readline-dev \
             lib32z1-dev libelf-dev liblz4-tool libncurses-dev libsdl1.2-dev \
-            libssl-dev libxml2 libxml2-utils lz4 pngcrush rsync schedtool \
-            squashfs-tools unzip xsltproc zip zlib1g-dev mkbootimg
+            libssl-dev libxml2 libxml2-utils lz4 lzop mkbootimg pngcrush python-is-python3 \
+            python3 python3-pip rsync schedtool squashfs-tools unzip xsltproc zip zlib1g-dev zstd
 
       - name: Install repo tool
         shell: bash
@@ -104,6 +104,7 @@ jobs:
         working-directory: ${{ github.workspace }}/OrangeFox
         env:
           RODIN_FIRMWARE_VARIANT: india
+          RODIN_DEFAULT_LANGUAGE: en
         run: |
           set -euo pipefail
 
@@ -115,6 +116,7 @@ jobs:
         working-directory: ${{ github.workspace }}/OrangeFox
         env:
           RODIN_FIRMWARE_VARIANT: india
+          RODIN_DEFAULT_LANGUAGE: en
           GOMEMLIMIT: "3GiB"
           _JAVA_OPTIONS: "-Xmx3g"
           USE_CCACHE: "0"
